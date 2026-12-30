@@ -1,8 +1,6 @@
 const reviewService = require("./reviewService");
 const ApiError = require("../../error/handleApiError");
 const Product = require("../products/productModel");
-const { json } = require("express");
-const { useId } = require("react");
 
 const newReview = async (req, res, next) => {
   try {

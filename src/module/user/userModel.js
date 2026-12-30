@@ -39,6 +39,9 @@ const peopleSchema = new mongoose.Schema(
     city: {
       type: String,
     },
+    postalCode: {
+      type: String,
+    },
     isVerified: {
       type: Boolean,
       required: true,

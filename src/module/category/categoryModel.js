@@ -8,7 +8,7 @@ const categorySchema = mongoose.Schema(
       required: true,
       collation: { locale: "en", strength: 2 },
     },
-    categoryImg: String,
+    categoryImg: { type: String },
   },
   { timeStamps: true },
 );

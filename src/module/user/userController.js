@@ -5,7 +5,7 @@ const signUpUser = async (req, res, next) => {
     const user = req.body;
     const result = await userService.addUser(user);
     if (result) {
-      res.status(200).json({
+      res.status(201).json({
         success: true,
         message: "User added successfully",
         data: result,
@@ -19,13 +19,12 @@ const signUpUser = async (req, res, next) => {
 const loginUser = async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    const accessToken = await userService.loginUser(email, password);
+    const data = await userService.loginUser(email, password);
     res.status(200).json({
       success: true,
+      statusCode: 200,
       message: "User logged in successfully!",
-      data: {
-        accessToken,
-      },
+      data,
     });
   } catch (error) {
     next(error);
@@ -96,7 +95,7 @@ const userUpdateAddress = async (req, res, next) => {
       success: true,
       statusCode: 200,
       message: "User address updated!",
-      data: { result },
+      data: result,
     });
   } catch (error) {
     next(error);

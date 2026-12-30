@@ -3,7 +3,7 @@ const Category = require("./categoryModel");
 const addCategory = async (req, res, next) => {
   try {
     const category = req.body;
-    category.category = category.category.toLoweCase();
+    category.category = category.category.toLowerCase();
     const result = await Category.create(category);
     if (!result) {
       return res.status(400).json({

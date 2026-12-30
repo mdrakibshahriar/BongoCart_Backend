@@ -27,6 +27,8 @@ router.get(
   auth("Admin"),
   orderController.adminGetOrders,
 );
-router.post("/payment-success/:tranId", orderController.successPayment);
+// * this are for transaction process don't touch
+router.post("/payment-success/:transactionId", orderController.successPayment);
+router.post("/payment-fail", orderController.failedPayment);
 
-exports.module = router;
+module.exports = router;

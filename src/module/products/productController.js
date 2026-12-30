@@ -88,18 +88,20 @@ const getTopSold = async (req, res, next) => {
 };
 
 const search = async (req, res, next) => {
-  const { searchKeyword, brand, category } = req.query;
   try {
+    const { searchKeyword, brand, category } = req.query;
     const result = await productService.search({
       searchKeyword: searchKeyword,
-      brandFilter: brand ? brand.split(" ") : [],
-      categoryFilter: category ? category.split(" ") : [],
+      brandFilter: brand ? brand.split(",").filter(Boolean) : [],
+      categoryFilter: category ? category.split(",").filter(Boolean) : [],
     });
-    if (!result)
-      throw new ApiError(400, "There is a problem retrieving product");
+    // if (!result)
+    //   throw new ApiError(400, "There is a problem retrieving product");
     res.status(200).json({
       success: true,
+      statusCode: 200,
       message: "Search product retrieve successfully",
+      count: result.length,
       data: result,
     });
   } catch (error) {

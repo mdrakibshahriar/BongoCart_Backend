@@ -4,11 +4,21 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
 const addUser = async (user) => {
-  user.password = await bcrypt.hash(user.password, 10);
   const userEmail = user.email;
   const userExists = await User.findOne({ email: userEmail });
   if (!userExists) {
-    const createUser = await User.create(user);
+    const createUser = await User.create({
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      password: await bcrypt.hash(user.password, 10),
+      role: "User",
+      gender: user.gender,
+      phone: user.phone,
+      address: user.address,
+      city: user.city,
+      isVerified: false,
+    });
     if (!createUser) {
       throw new ApiError(501, "User doesn't added");
     }
@@ -34,7 +44,19 @@ const loginUser = async (userEmail, userPassword) => {
     findUser.email,
     findUser.role,
   );
-  return accessToken;
+  const userData = {
+    id: findUser._id,
+    firstName: findUser.firstName,
+    lastName: findUser.lastName,
+    email: findUser.email,
+    role: findUser.role,
+    phone: findUser.phone,
+    address: findUser.address,
+    city: findUser.city,
+    postalCode: "4534",
+    avatarUrl: "http:avatar",
+  };
+  return { user: userData, accessToken };
 };
 
 const genAccessToken = (id, name, email, role) => {
@@ -76,6 +98,7 @@ const userUpdateAddress = async (update, user) => {
   const updateField = {
     city: update.city,
     address: update.address,
+    postalCode: update.postalCode,
   };
   const result = await User.findOneAndUpdate(
     { email: user.email },

@@ -87,26 +87,30 @@ const getTopSold = async () => {
 
 const search = async ({ searchKeyword, categoryFilter, brandFilter }) => {
   const searchCriteria = {};
-  if (searchKeyword) {
+  if (searchKeyword && searchKeyword.trim() !== "") {
+    const keywordRegex = new RegExp(searchKeyword.trim(), "i");
     searchCriteria.$or = [
-      { productName: { $regex: searchKeyword, $option: "i" } },
-      { category: { $regex: searchKeyword, $option: "i" } },
+      { productName: { $regex: keywordRegex } },
+      { category: { $regex: keywordRegex } },
+      { brand: { $regex: keywordRegex } },
     ];
   }
   if (categoryFilter.length && categoryFilter.length > 0) {
     searchCriteria.category = {
-      $in: categoryFilter.map((category) => new RegExp(category, "i")),
+      $in: categoryFilter.map(
+        (category) => new RegExp(`^${category.trim()}$`, "i"),
+      ),
     };
   }
   if (brandFilter.length && brandFilter.length > 0) {
     searchCriteria.brand = {
-      $in: brandFilter.map((brand) => new RegExp(brand, "i")),
+      $in: brandFilter.map((brand) => new RegExp(`^${brand.trim()}$`, "i")),
     };
   }
-  const searchResult = await Products.find(searchCriteria);
-  if (searchResult.length === 0) {
-    throw new ApiError(400, "No matching product found!");
-  }
+  const searchResult = await Products.find(searchCriteria).limit(10);
+  // if (searchResult.length === 0) {
+  //   throw new ApiError(400, "No matching product found!");
+  // }
   return searchResult;
 };
 
@@ -131,17 +135,28 @@ const deleteProductById = async (id) => {
   if (!deleteRes) throw new ApiError(400, "Product not found");
   return deleteRes;
 };
-const updateSales = async (product) => {
-  const updateProduct = await Products.findById(product._id);
+const updateSales = async (id, quantity) => {
+  const parsedQuantity = Number(quantity);
+  if (isNaN(parsedQuantity)) {
+    throw new ApiError(400, "Invalid quantity provided for sales update");
+  }
+  const updateProduct = await Products.findByIdAndUpdate(
+    id,
+    { $inc: { sales: Number(parsedQuantity) } },
+    { returnDocument: "after", runValidators: true },
+  );
   if (!updateProduct) throw new ApiError(404, "product not found");
-  updateProduct.sales += product.quantity;
-  await updateProduct.save();
+
   return updateProduct;
 };
-const updateAvailableQuantity = async (product) => {
-  const updateProduct = await Products.findById(product._id);
+const updateAvailableQuantity = async (id, quantity) => {
+  const updateProduct = await Products.findByIdAndUpdate(
+    id,
+    { $inc: { availableQuantity: -Number(quantity) } },
+    { returnDocument: "after", runValidators: true },
+  );
   if (!updateProduct) throw new ApiError(404, "product not found");
-  updateProduct.availableQuantity -= product.quantity;
+
   return await updateProduct.save();
 };
 module.exports = {

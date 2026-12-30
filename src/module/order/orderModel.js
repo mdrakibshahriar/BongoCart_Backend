@@ -2,13 +2,14 @@ const mongoose = require("mongoose");
 
 const orderSchema = mongoose.Schema(
   {
-    products: Array,
-    paidStatus: Boolean,
-    transactionId: String,
-    email: String,
-    deliveryStatus: String,
+    products: { type: Array, required: true },
+    totalAmount: { type: String, required: true },
+    paidStatus: { type: Boolean, default: false },
+    transactionId: { type: String, required: true },
+    email: { type: String, required: true },
+    deliveryStatus: { type: String, default: "Processing" },
   },
   { timestamps: true },
 );
 
-exports.module = new mongoose.model("Order", orderSchema);
+module.exports = new mongoose.model("Order", orderSchema);
